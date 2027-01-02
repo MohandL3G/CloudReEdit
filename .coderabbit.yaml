@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# Low-noise PR review configuration for CloudReEdit.
+# Rules align with AGENTS.md. Automated dependency PRs are skipped.
+language: en-US
+tone_instructions: "Plain, short sentences. Name the file and line, explain the impact, and suggest the fix. No praise, no filler."
+reviews:
+  profile: chill
+  high_level_summary: true
+  poem: false
+  review_status: true
+  collapse_walkthrough: true
+  sequence_diagrams: false
+  related_prs: true
+  suggested_labels: false
+  suggested_reviewers: false
+  auto_review:
+    enabled: true
+    drafts: false
+    auto_incremental_review: false
+    base_branches:
+      - "main"
+    ignore_usernames:
+      - "dependabot[bot]"
+      - "github-actions[bot]"
+  path_filters:
+    - "!**/*.ico"
+    - "!**/*.png"
+  path_instructions:
+    - path: "**/*"
+      instructions: |
+        Review against AGENTS.md. Flag hardcoded credentials, tokens, or personal Steam IDs/paths.
+    - path: "ui/**/*.cs"
+      instructions: |
+        Preserve the save protocol from AGENTS.md:
+        - Back up all three copies before any write (record absent copies as absent in manifest.json; backup failure aborts before writing).
+        - Keep write order VDF -> local -> cloud with semantic read-back verification (PlaytimeModel.SemanticallyEquals).
+        - Keep cloud writes conditional (If-Match for existing blobs, If-None-Match: * for absent blobs); never overwrite a concurrent writer or blindly re-upload raw pre-flight bytes.
+        - Classify post-error cloud states truthfully (CloudChangedConcurrently, CloudWriteFailed, CloudDiverged, CloudStateUnknown).
+        - Keep BackupRetention.Prune strictly post-transaction and unable to alter SaveOutcome.
+    - path: "tests/**/*.cs"
+      instructions: |
+        Tests target net8.0 and must stay cross-platform without touching real Steam files, live cloud blobs, %AppData%\CloudReEdit\backups, or %AppData%\CloudReEdit\logs.
+        Use FakeCloud, StubHandler, and temp directories (AppLog.InitAt with cleanup in finally).
+    - path: ".github/workflows/**"
+      instructions: |
+        Keep release workflow safety intact and ensure no secrets are exposed in pull request runs.
+  tools:
+    actionlint:
+      enabled: true
+    yamllint:
+      enabled: true
+    gitleaks:
+      enabled: true
+    markdownlint:
+      enabled: false
+knowledge_base:
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - "AGENTS.md"
+chat:
+  auto_reply: true
