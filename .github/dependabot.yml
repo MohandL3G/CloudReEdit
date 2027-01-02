@@ -1,6 +1,8 @@
 # Monthly dependency updates. Minor/patch bumps are grouped so the app project,
 # the test project and the Actions used by the release workflow each get at most
 # one PR per month instead of one per dependency.
+# System.Security.Cryptography.ProtectedData >= 9 is ignored while targeting net8.0
+# (v11 dropped the net8.0 dependency group).
 version: 2
 updates:
   - package-ecosystem: "nuget"
@@ -12,6 +14,10 @@ updates:
         update-types:
           - "minor"
           - "patch"
+    ignore:
+      - dependency-name: "System.Security.Cryptography.ProtectedData"
+        update-types:
+          - "version-update:semver-major"
 
   - package-ecosystem: "nuget"
     directory: "/tests/CloudReEdit.Tests"
@@ -22,6 +28,10 @@ updates:
         update-types:
           - "minor"
           - "patch"
+    ignore:
+      - dependency-name: "System.Security.Cryptography.ProtectedData"
+        update-types:
+          - "version-update:semver-major"
 
   - package-ecosystem: "github-actions"
     directory: "/"
